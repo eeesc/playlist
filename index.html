@@ -29,6 +29,39 @@
     transition: filter .4s;
   }
   img:hover { filter: none; }
+  .player { position: relative; aspect-ratio: 1; overflow: hidden; }
+  /* Apple's player at its natural 450x450, scaled to fill the square: no inner scrollbar, Play button visible */
+  .player iframe {
+    position: absolute; top: 0; left: 0; z-index: 2;
+    width: 450px; height: 450px; border: 0;
+    transform-origin: 0 0; transform: scale(var(--s, .711));
+  }
+  .player iframe[hidden] { display: none; }
+  .play {
+    position: absolute; inset: 0; z-index: 1;
+    display: flex; align-items: center; justify-content: center;
+    width: 100%; padding: 0; margin: 0;
+    background: none; border: 0; cursor: pointer;
+    color: #fff; font: inherit;
+  }
+  .play span {
+    padding: 10px 16px;
+    background: rgba(0,0,0,.75);
+    font-size: .72rem; letter-spacing: .18em; text-transform: uppercase;
+    transition: background .2s;
+  }
+  .play:hover span, .play:focus-visible span { background: #000; }
+  .play[hidden] { display: none; }
+  .play:hover ~ img, .play:focus-visible ~ img { filter: none; }
+  .toggle {
+    display: block; margin: 12px auto 0; padding: 4px 8px;
+    background: none; border: 0; cursor: pointer;
+    color: inherit; font: inherit; font-size: .68rem;
+    letter-spacing: .18em; text-transform: uppercase; opacity: .6;
+  }
+  .toggle:hover, .toggle:focus-visible { opacity: 1; }
+  .toggle[hidden] { display: none; }
+  .toggle:not([hidden]) + h1 { margin-top: 12px; }
   h1 {
     font-size: 1.1rem;
     font-weight: 500;
@@ -57,7 +90,11 @@
 </head>
 <body>
 <main>
-  <img src="https://mosaic.scdn.co/640/ab67616d00001e0259b553edbc171de26a9ba18fab67616d00001e029acb937710ee90a44636975cab67616d00001e02fcbfac53ed18e0c1a53f64f7ab67616d00001e02ff70e306fc821eefc96552c1" alt="bangery 2026 cover">
+  <div class="player" id="player">
+    <button class="play" type="button" aria-label="Play a preview of the playlist on Apple Music"><span>&#9654; Preview</span></button>
+    <img src="https://mosaic.scdn.co/640/ab67616d00001e0259b553edbc171de26a9ba18fab67616d00001e029acb937710ee90a44636975cab67616d00001e02fcbfac53ed18e0c1a53f64f7ab67616d00001e02ff70e306fc821eefc96552c1" alt="bangery 2026 cover">
+  </div>
+  <button class="toggle" type="button" hidden>&#10005; Cover</button>
   <h1>bangery 2026</h1>
   <a href="https://open.spotify.com/playlist/5L5WRTvFC1KwsqapUFSXWo" data-count="click-spotify">Spotify</a>
   <a href="https://tidal.com/playlist/7a12514e-2ad2-437a-8f35-3df654dbf815" data-count="click-tidal">TIDAL</a>
@@ -68,7 +105,9 @@
 // Read totals: curl https://abacus.jasoncameron.dev/get/eeesc-playlist/views
 (function () {
   var base = "https://abacus.jasoncameron.dev/hit/eeesc-playlist/";
+  var live = location.hostname === "eeesc.github.io"; // don't count local previews
   function hit(key) {
+    if (!live) return;
     try { fetch(base + key, { keepalive: true, mode: "cors" }).catch(function () {}); } catch (e) {}
   }
   var seen = false;
@@ -80,6 +119,34 @@
     if (a) hit(a.getAttribute("data-count"));
   }
   document.addEventListener("click", onLink);
+
+  var player = document.getElementById("player");
+  var play = player.querySelector(".play");
+  var toggle = document.querySelector(".toggle");
+  var f; // the player, created on first tap and kept so music can keep playing
+  function show(playerOn) {
+    f.hidden = !playerOn;
+    play.hidden = playerOn;
+    player.querySelector("img").style.visibility = playerOn ? "hidden" : ""; // keeps the square, no cover at the card's rounded corners
+    toggle.innerHTML = playerOn ? "&#10005; Cover" : "&#9654; Player";
+    toggle.hidden = false;
+  }
+  toggle.addEventListener("click", function () { show(f.hidden); });
+  function fit() { player.style.setProperty("--s", player.clientWidth / 450); }
+  window.addEventListener("resize", fit);
+  play.addEventListener("click", function () {
+    if (f) return show(true);
+    f = document.createElement("iframe");
+    var dark = window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches;
+    f.src = "https://embed.music.apple.com/cz/playlist/bangery-2026/pl.u-gxblkM1Ixjy4Kj?theme=" + (dark ? "dark" : "light");
+    f.title = "bangery 2026 on Apple Music";
+    f.allow = "autoplay *; encrypted-media *; fullscreen *; clipboard-write";
+    f.setAttribute("sandbox", "allow-forms allow-popups allow-same-origin allow-scripts allow-storage-access-by-user-activation allow-top-navigation-by-user-activation");
+    player.appendChild(f); // the player covers the thumbnail square
+    fit();
+    show(true);
+    hit("preview-apple");
+  });
   document.addEventListener("auxclick", onLink); // middle click does not fire "click"
 })();
 </script>

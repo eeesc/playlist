@@ -59,9 +59,26 @@
 <main>
   <img src="https://mosaic.scdn.co/640/ab67616d00001e0259b553edbc171de26a9ba18fab67616d00001e029acb937710ee90a44636975cab67616d00001e02fcbfac53ed18e0c1a53f64f7ab67616d00001e02ff70e306fc821eefc96552c1" alt="bangery 2026 cover">
   <h1>bangery 2026</h1>
-  <a href="https://open.spotify.com/playlist/5L5WRTvFC1KwsqapUFSXWo">Spotify</a>
-  <a href="https://tidal.com/playlist/7a12514e-2ad2-437a-8f35-3df654dbf815">TIDAL</a>
-  <a href="https://music.apple.com/cz/playlist/bangery-2026/pl.u-gxblkM1Ixjy4Kj">Apple Music</a>
+  <a href="https://open.spotify.com/playlist/5L5WRTvFC1KwsqapUFSXWo" data-count="click-spotify">Spotify</a>
+  <a href="https://tidal.com/playlist/7a12514e-2ad2-437a-8f35-3df654dbf815" data-count="click-tidal">TIDAL</a>
+  <a href="https://music.apple.com/cz/playlist/bangery-2026/pl.u-gxblkM1Ixjy4Kj" data-count="click-apple">Apple Music</a>
 </main>
+<script>
+// Anonymous counters via abacus.jasoncameron.dev (no cookies, no personal data).
+// Read totals: curl https://abacus.jasoncameron.dev/get/eeesc-playlist/views
+(function () {
+  var base = "https://abacus.jasoncameron.dev/hit/eeesc-playlist/";
+  function hit(key) {
+    try { fetch(base + key, { keepalive: true, mode: "cors" }).catch(function () {}); } catch (e) {}
+  }
+  var seen = false;
+  try { seen = sessionStorage.getItem("viewed") === "1"; sessionStorage.setItem("viewed", "1"); } catch (e) {}
+  if (!seen) hit("views");
+  document.addEventListener("click", function (e) {
+    var a = e.target.closest && e.target.closest("a[data-count]");
+    if (a) hit(a.getAttribute("data-count"));
+  });
+})();
+</script>
 </body>
 </html>

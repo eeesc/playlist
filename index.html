@@ -74,10 +74,13 @@
   var seen = false;
   try { seen = sessionStorage.getItem("viewed") === "1"; sessionStorage.setItem("viewed", "1"); } catch (e) {}
   if (!seen) hit("views");
-  document.addEventListener("click", function (e) {
+  function onLink(e) {
+    if (e.type === "auxclick" && e.button !== 1) return; // middle click only, not right click
     var a = e.target.closest && e.target.closest("a[data-count]");
     if (a) hit(a.getAttribute("data-count"));
-  });
+  }
+  document.addEventListener("click", onLink);
+  document.addEventListener("auxclick", onLink); // middle click does not fire "click"
 })();
 </script>
 </body>
